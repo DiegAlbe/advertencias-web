@@ -1,0 +1,268 @@
+:root {
+  --negro: #0d0a08;
+  --blanco: #f2ede4;
+  --color: #f2ede4;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--negro);
+  color: var(--blanco);
+  font-family: 'Helvetica Neue', Arial, sans-serif;
+}
+.volver {
+  position: fixed;
+  top: 1.5rem; left: 1.5rem;
+  z-index: 100;
+  color: var(--blanco);
+  text-decoration: none;
+  font-size: 0.7rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  opacity: 0.6;
+  transition: opacity 0.3s;
+}
+.volver:hover { opacity: 1; }
+
+.escena-galeria {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  position: relative;
+  overflow: hidden;
+}
+.textura {
+  position: absolute;
+  inset: 0;
+  opacity: 0.5;
+}
+.textura-1 {
+  background:
+    radial-gradient(circle at 30% 40%, rgba(255,255,255,0.06) 0%, transparent 45%),
+    radial-gradient(circle at 70% 60%, rgba(255,255,255,0.04) 0%, transparent 50%),
+    repeating-linear-gradient(45deg, rgba(255,255,255,0.03) 0px, rgba(255,255,255,0.03) 2px, transparent 2px, transparent 8px);
+}
+.textura-2 {
+  background:
+    radial-gradient(circle at 20% 70%, rgba(255,255,255,0.05) 0%, transparent 50%),
+    repeating-radial-gradient(circle at 50% 50%, rgba(255,255,255,0.02) 0px, rgba(255,255,255,0.02) 1px, transparent 1px, transparent 22px);
+}
+.textura-3 {
+  background:
+    linear-gradient(180deg, transparent 0%, rgba(255,255,255,0.04) 50%, transparent 100%),
+    repeating-linear-gradient(90deg, rgba(255,255,255,0.03) 0px, rgba(255,255,255,0.03) 1px, transparent 1px, transparent 40px);
+}
+
+.contenido {
+  position: relative;
+  z-index: 2;
+  max-width: 700px;
+  text-align: center;
+}
+.contenido h1 {
+  font-size: clamp(2rem, 6vw, 4.5rem);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.05;
+  text-transform: uppercase;
+  margin-bottom: 1.5rem;
+}
+.contenido p {
+  font-size: clamp(1rem, 2vw, 1.25rem);
+  line-height: 1.7;
+  opacity: 0.75;
+  max-width: 520px;
+  margin: 0 auto;
+}
+.frase {
+  font-size: clamp(1.1rem, 2.4vw, 1.5rem);
+  font-style: italic;
+  line-height: 1.6;
+  opacity: 0.9;
+  max-width: 600px;
+  margin: 0 auto;
+  color: var(--color);
+}
+
+.final {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  text-align: center;
+  gap: 2rem;
+}
+.recuperar {
+  background: transparent;
+  border: 2px solid var(--blanco);
+  color: var(--blanco);
+  padding: 1.5rem 3rem;
+  font-size: 0.8rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.3s, color 0.3s;
+  animation: pulso 2.5s ease-in-out infinite;
+}
+.recuperar:hover {
+  background: var(--blanco);
+  color: var(--negro);
+  animation: none;
+}
+@keyframes pulso {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(242,237,228,0.3); }
+  50% { box-shadow: 0 0 0 18px rgba(242,237,228,0); }
+}
+.revelado {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 3rem;
+}
+.revelado.visible { display: flex; }
+
+/* ========================================
+   SELLO FINAL — Mismo estilo que el index
+   Estructura: .sello-final > .sello > .sello-interior
+   ======================================== */
+.sello-final {
+  width: clamp(220px, 50vw, 340px);
+  aspect-ratio: 1;
+  animation: aparecer 1.2s ease both;
+  filter:
+    drop-shadow(0 0 10px var(--color))
+    drop-shadow(0 0 30px var(--color))
+    drop-shadow(0 0 60px var(--color))
+    drop-shadow(0 15px 25px rgba(0,0,0,0.85));
+}
+.sello-final .sello {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: var(--blanco);
+  clip-path: polygon(29.29% 0%, 70.71% 0%, 100% 29.29%, 100% 70.71%, 70.71% 100%, 29.29% 100%, 0% 70.71%, 0% 29.29%);
+  /* FIX glow: sin container-type acá */
+}
+.sello-final .sello-interior {
+  position: absolute;
+  inset: 3%;
+  background: var(--color);
+  clip-path: polygon(29.29% 0%, 70.71% 0%, 100% 29.29%, 100% 70.71%, 70.71% 100%, 29.29% 100%, 0% 70.71%, 0% 29.29%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 6%;
+  text-align: center;
+  gap: 0.05em;
+  color: var(--negro);
+  box-shadow: inset 0 0 20px rgba(0,0,0,0.3);
+  container-type: size; /* FIX glow: movido acá */
+}
+.sello-final .sello-exceso,
+.sello-final .sello-nutriente {
+  font-family: 'Archivo Narrow', 'Archivo Black', sans-serif;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--negro);
+}
+.sello-final .sello-exceso {
+  font-size: 9.5cqmin;
+  line-height: 0.92;
+  letter-spacing: 0;
+}
+.sello-final .sello-nutriente {
+  font-size: 14.5cqmin;
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+}
+.sello-final .sello-rec {
+  font-family: 'Archivo Narrow', 'Archivo Black', sans-serif;
+  font-weight: 400;
+  font-size: 4.5cqmin;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  margin-top: 0.8em;
+  opacity: 0.7;
+  color: var(--negro);
+}
+@keyframes aparecer {
+  from { opacity: 0; transform: scale(0.8) rotate(-10deg); }
+  to   { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+
+/* ========================================
+   SELLO FINAL RECTANGULAR (Edulcorantes y Cafeína)
+   Estructura: .sello-final.rect-final > .sello-rect > .sello-rect-interior
+   ======================================== */
+.sello-final.rect-final {
+  width: clamp(260px, 70vw, 480px);
+  aspect-ratio: 3 / 1.2;
+  animation: aparecer 1.2s ease both;
+  filter:
+    drop-shadow(0 0 10px var(--color))
+    drop-shadow(0 0 30px var(--color))
+    drop-shadow(0 0 60px var(--color))
+    drop-shadow(0 15px 25px rgba(0,0,0,0.85));
+}
+.sello-final .sello-rect {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: var(--blanco);
+  border-radius: 4px;
+  container-type: size;
+}
+.sello-final .sello-rect-interior {
+  position: absolute;
+  inset: 4px;
+  background: var(--color);
+  border-radius: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6% 8%;
+  text-align: center;
+  box-shadow: inset 0 0 20px rgba(0,0,0,0.3);
+}
+.sello-final .sello-rect-texto {
+  font-family: 'Archivo Narrow', 'Archivo Black', sans-serif;
+  font-weight: 700;
+  font-size: 11.5cqmin;
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--negro);
+  letter-spacing: 0;
+}
+.sello-final .sello-rect-texto small {
+  display: block;
+  font-size: 0.6em;
+  font-weight: 400;
+  margin-top: 0.5em;
+  letter-spacing: 0.15em;
+  opacity: 0.7;
+}
+
+/* ========================================
+   BOTÓN VOLVER AL OCTÓGONO
+   ======================================== */
+.volver-octogono {
+  display: inline-block;
+  padding: 1rem 2.5rem;
+  border: 2px solid var(--blanco);
+  color: var(--blanco);
+  text-decoration: none;
+  font-size: 0.75rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  transition: background 0.3s, color 0.3s;
+}
+.volver-octogono:hover {
+  background: var(--blanco);
+  color: var(--negro);
+}

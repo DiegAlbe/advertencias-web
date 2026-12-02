@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Exceso de — Educación Alimentaria</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo+Narrow:wght@700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --negro-oficial: #000000;
+    --negro-fondo: #0d0a08;
+    --blanco: #ffffff;
+    --borde-sello: 3%;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background:
+      radial-gradient(circle at 50% 50%, #17110c 0%, #0d0a08 55%, #080605 100%);
+    color: var(--blanco);
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    min-height: 100vh;
+    overflow: hidden;
+    position: relative;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: radial-gradient(circle, rgba(255,255,255,0.035) 1px, transparent 1px);
+    background-size: 44px 44px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .titulo {
+    position: fixed;
+    top: 2rem; left: 2rem;
+    font-size: clamp(0.65rem, 1.2vw, 0.8rem);
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    opacity: 0.35;
+    z-index: 10;
+    pointer-events: none;
+  }
+  .contador {
+    position: fixed;
+    top: 2rem; right: 2rem;
+    font-size: clamp(0.6rem, 1.1vw, 0.75rem);
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    opacity: 0;
+    z-index: 10;
+    pointer-events: none;
+    transition: opacity 0.8s ease;
+  }
+  .contador.visible { opacity: 0.55; }
+
+  .campo {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .cara {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    width: var(--size);
+    height: var(--size);
+    transform: translate(-50%, -50%);
+    opacity: 0;
+    transition: opacity 0.5s ease;
+    text-decoration: none;
+    pointer-events: none;
+  }
+  .cara.pulse, .cara:hover, .cara:focus, .cara.visitada {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .cara.cara-central {
+    opacity: 0.12;
+    pointer-events: auto;
+  }
+  .cara.cara-central.pulse,
+  .cara.cara-central:hover,
+  .cara.cara-central:focus,
+  .cara.cara-central.visitada {
+    opacity: 1;
+  }
+
+  .cara.rectangulo {
+    width: var(--size);
+    height: var(--height, 100px);
+  }
+
+  /* === ÓRBITA (Aquí aplicamos el glow) === */
+  .orbita {
+    width: 100%;
+    height: 100%;
+    animation-name: var(--anim, orbita-1);
+    animation-duration: var(--dur, 60s);
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+    animation-delay: var(--delay, 0s);
+    /* FIX: La sombra va acá, en el padre, no en el elemento con clip-path */
+    filter: drop-shadow(0 15px 25px rgba(0,0,0,0.85));
+    transition: filter 0.5s ease;
+  }
+  .cara:hover .orbita,
+  .cara:focus .orbita,
+  .cara.pulse .orbita {
+    animation-play-state: paused;
+  }
+
+  /* === OCTÁGONOS === */
+  .sello {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    background: var(--blanco);
+    clip-path: polygon(29.29% 0%, 70.71% 0%, 100% 29.29%, 100% 70.71%, 70.71% 100%, 29.29% 100%, 0% 70.71%, 0% 29.29%);
+  }
+  .sello-interior {
+    position: absolute;
+    inset: var(--borde-sello);
+    background: var(--negro-oficial);
+    clip-path: polygon(29.29% 0%, 70.71% 0%, 100% 29.29%, 100% 70.71%, 70.71% 100%, 29.29% 100%, 0% 70.71%, 0% 29.29%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 6%;
+    text-align: center;
+    gap: 0.05em;
+    color: var(--blanco);
+    box-shadow: inset 0 0 20px rgba(0,0,0,0.9);
+    transition: background 0.5s ease, color 0.5s ease;
+    container-type: size;
+  }
+
+  /* === RECTÁNGULOS === */
+  .sello-rect {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    background: var(--blanco);
+    border-radius: 4px;
+    container-type: size;
+  }
+  .sello-rect-interior {
+    position: absolute;
+    inset: 4px;
+    background: var(--negro-oficial);
+    border-radius: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6% 8%;
+    text-align: center;
+    transition: background 0.5s ease, color 0.5s ease;
+  }
+
+  /* === TIPOGRAFÍA === */
+  .sello-exceso, .sello-nutriente, .sello-rect-texto {
+    font-family: 'Archivo Narrow', 'Helvetica Neue', Arial, sans-serif;
+    font-weight: 700;
+    line-height: 0.92;
+    text-transform: uppercase;
+    color: var(--blanco);
+    transition: color 0.5s ease;
+  }
+  .sello-exceso    { font-size: 9.5cqmin;  letter-spacing: 0; }
+  .sello-nutriente { font-size: 14.5cqmin; letter-spacing: -0.02em; line-height: 0.9; }
+  .sello-rect-texto {
+    font-size: 11.5cqmin;
+    line-height: 1;
+    letter-spacing: 0;
+  }
+  .sello-rect-texto small {
+    display: block;
+    font-size: 0.65em;
+    font-weight: 400;
+    margin-top: 0.3em;
+    letter-spacing: 0.04em;
+    line-height: 1;
+  }
+
+  /* === ESTADO VISITADO === */
+  .cara.visitada .sello-interior,
+  .cara.visitada .sello-rect-interior {
+    background: var(--color);
+    box-shadow: inset 0 0 20px rgba(0,0,0,0.3);
+  }
+  .cara.visitada .sello-exceso,
+  .cara.visitada .sello-nutriente,
+  .cara.visitada .sello-rect-texto {
+    color: var(--negro-oficial);
+  }
+
+  /* === GLOW NEÓN (Ahora aplicado a .orbita) === */
+
+  /* PULSO / HOVER / FOCUS */
+  .cara.pulse .orbita,
+  .cara:hover .orbita,
+  .cara:focus .orbita {
+    filter:
+      drop-shadow(0 0 8px rgba(255,255,255,0.8))
+      drop-shadow(0 0 25px rgba(255,255,255,0.5))
+      drop-shadow(0 0 50px rgba(255,255,255,0.25))
+      drop-shadow(0 20px 35px rgba(0,0,0,0.9));
+  }
+
+  /* VISITADO */
+  .cara.visitada .orbita {
+    filter:
+      drop-shadow(0 0 10px var(--color))
+      drop-shadow(0 0 30px var(--color))
+      drop-shadow(0 0 60px var(--color))
+      drop-shadow(0 15px 25px rgba(0,0,0,0.85));
+  }
+
+  .cara:focus { outline: none; }
+  .cara:focus-visible .orbita {
+    outline: 2px solid var(--blanco);
+    outline-offset: 8px;
+  }
+
+  /* === ÓRBITAS === */
+  @keyframes orbita-1 {
+    0%, 100% { transform: translate(0, 0); }
+    25%      { transform: translate(2.5vw, -2vh); }
+    50%      { transform: translate(-2vw, 2.5vh); }
+    75%      { transform: translate(2vw, 1.5vh); }
+  }
+  @keyframes orbita-2 {
+    0%, 100% { transform: translate(0, 0); }
+    20%      { transform: translate(-2.5vw, -2vh); }
+    55%      { transform: translate(1.5vw, -1vh); }
+    80%      { transform: translate(-2vw, 2.5vh); }
+  }
+  @keyframes orbita-3 {
+    0%, 100% { transform: translate(0, 0); }
+    30%      { transform: translate(2.5vw, 2vh); }
+    60%      { transform: translate(-2.5vw, -1.5vh); }
+    85%      { transform: translate(1.5vw, -2.5vh); }
+  }
+  @keyframes orbita-4 {
+    0%, 100% { transform: translate(0, 0); }
+    35%      { transform: translate(-2vw, 2.5vh); }
+    65%      { transform: translate(2.5vw, -1.5vh); }
+    90%      { transform: translate(-1vw, -2.5vh); }
+  }
+
+  /* === MODAL === */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(8, 6, 5, 0.92);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.35s ease;
+  }
+  .modal-overlay.visible {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  
+  /* FIX: Nuevo contenedor para el halo del modal */
+  .modal-glow {
+    width: min(540px, 90vw);
+    filter:
+      drop-shadow(0 0 8px rgba(255,255,255,0.8))
+      drop-shadow(0 0 25px rgba(255,255,255,0.5))
+      drop-shadow(0 0 50px rgba(255,255,255,0.25))
+      drop-shadow(0 20px 35px rgba(0,0,0,0.9));
+  }
+
+  .modal-sello {
+    width: 100%; /* Ahora ocupa el 100% del .modal-glow */
+    aspect-ratio: 1;
+    position: relative;
+    isolation: isolate;
+    background: var(--blanco);
+    clip-path: polygon(29.29% 0%, 70.71% 0%, 100% 29.29%, 100% 70.71%, 70.71% 100%, 29.29% 100%, 0% 70.71%, 0% 29.29%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  /* FIX: La animación ahora se aplica al .modal-glow */
+  .modal-overlay.visible .modal-glow {
+    animation: modalAparecer 0.7s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+  }
+  
+  .modal-sello-interior {
+    position: absolute;
+    inset: 6px;
+    background: var(--negro-oficial);
+    clip-path: polygon(29.29% 0%, 70.71% 0%, 100% 29.29%, 100% 70.71%, 70.71% 100%, 29.29% 100%, 0% 70.71%, 0% 29.29%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 14% 12%;
+    text-align: center;
+    gap: 0.9rem;
+  }
+  .modal-etiqueta {
+    font-family: 'Archivo Narrow', sans-serif;
+    font-weight: 700;
+    font-size: clamp(0.65rem, 1.3vw, 0.8rem);
+    letter-spacing: 0.45em;
+    text-transform: uppercase;
+    color: var(--blanco);
+    opacity: 0.55;
+    margin-bottom: 0.3rem;
+  }
+  .modal-titulo {
+    font-family: 'Instrument Serif', serif;
+    font-style: italic;
+    font-size: clamp(1.2rem, 2.6vw, 1.75rem);
+    line-height: 1.3;
+    color: var(--blanco);
+    max-width: 90%;
+  }
+  .modal-texto {
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-weight: 300;
+    font-size: clamp(0.75rem, 1.3vw, 0.9rem);
+    line-height: 1.55;
+    color: rgba(255,255,255,0.78);
+    max-width: 82%;
+  }
+  .modal-btn {
+    margin-top: 0.6rem;
+    background: transparent;
+    border: 1.5px solid var(--blanco);
+    color: var(--blanco);
+    padding: 0.75rem 2.2rem;
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+  .modal-btn:hover,
+  .modal-btn:focus-visible {
+    background: var(--blanco);
+    color: var(--negro-oficial);
+    outline: none;
+  }
+  @keyframes modalAparecer {
+    from { opacity: 0; transform: scale(0.8); }
+    to   { opacity: 1; transform: scale(1); }
+  }
+
+  /* === MOBILE === */
+  @media (max-width: 700px) {
+    body { overflow-y: auto; }
+    .titulo { top: 1.5rem; left: 1.5rem; }
+    .contador { top: 1.5rem; right: 1.5rem; }
+    .campo {
+      position: relative;
+      inset: auto;
+      padding: 5rem 1.5rem 3rem;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.2rem;
+      pointer-events: auto;
+    }
+    .cara, .cara.rectangulo, .cara.cara-central {
+      position: relative;
+      left: auto !important;
+      top: auto !important;
+      transform: none !important;
+      width: 100% !important;
+      height: auto !important;
+      aspect-ratio: 1;
+      opacity: 0.75;
+      pointer-events: auto;
+    }
+    .cara.rectangulo { aspect-ratio: 2.4 / 1; }
+    .cara.visitada,
+    .cara.cara-central { opacity: 1; }
+    .orbita { animation: none !important; }
+    .modal-glow { width: 92vw; }
+  }
+
+  /* === PANTALLAS CHICAS DE ALTURA === */
+  @media (max-height: 720px) and (min-width: 701px) {
+    .cara { --size: 150px !important; }
+    .cara.rectangulo { --size: 220px !important; --height: 82px !important; }
+    .sello-exceso    { font-size: 9cqmin; }
+    .sello-nutriente { font-size: 14cqmin; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .orbita { animation: none !important; }
+    .cara { opacity: 0.75; pointer-events: auto; }
+    .cara.visitada,
+    .cara.cara-central { opacity: 1; }
+    .modal-overlay.visible .modal-glow { animation: none; }
+  }
+</style>
+</head>
+<body>
+
+  <p class="titulo">Exceso de</p>
+  <p class="contador" id="contador"></p>
+
+  <main class="campo" id="campo">
+
+    <!-- 1. OCTÁGONO — Azúcares -->
+    <a class="cara" href="galeria-azucares.html" data-id="azucares"
+       style="--x: 22%; --y: 18%; --size: 180px; --color:#FF9F1C; --anim: orbita-1; --dur: 70s; --delay: -12s;">
+      <div class="orbita"><div class="sello"><div class="sello-interior">
+        <span class="sello-exceso">Exceso en</span>
+        <span class="sello-nutriente">Azúcares</span>
+      </div></div></div>
+    </a>
+
+    <!-- 2. RECTÁNGULO — Edulcorantes -->
+    <a class="cara rectangulo" href="galeria-edulcorantes.html" data-id="edulcorantes"
+       style="--x: 50%; --y: 10%; --size: 270px; --height: 100px; --color:#A3B18A; --anim: orbita-2; --dur: 65s; --delay: -15s;">
+      <div class="orbita"><div class="sello-rect"><div class="sello-rect-interior">
+        <span class="sello-rect-texto">Contiene edulcorantes<small>No recomendable en niños/as</small></span>
+      </div></div></div>
+    </a>
+
+    <!-- 3. OCTÁGONO — Grasas Saturadas -->
+    <a class="cara" href="galeria-grasas-sat.html" data-id="grasas-sat"
+       style="--x: 78%; --y: 18%; --size: 180px; --color:#E05A47; --anim: orbita-3; --dur: 85s; --delay: -48s;">
+      <div class="orbita"><div class="sello"><div class="sello-interior">
+        <span class="sello-exceso">Exceso en</span>
+        <span class="sello-nutriente">Grasas<br>Saturadas</span>
+      </div></div></div>
+    </a>
+
+    <!-- 4. RECTÁNGULO — Cafeína -->
+    <a class="cara rectangulo" href="galeria-cafeina.html" data-id="cafeina"
+       style="--x: 86%; --y: 50%; --size: 270px; --height: 100px; --color:#4EA8DE; --anim: orbita-4; --dur: 75s; --delay: -35s;">
+      <div class="orbita"><div class="sello-rect"><div class="sello-rect-interior">
+        <span class="sello-rect-texto">Contiene cafeína<small>Evitar en niños/as</small></span>
+      </div></div></div>
+    </a>
+
+    <!-- 5. OCTÁGONO — Grasas Totales -->
+    <a class="cara" href="galeria-grasas-tot.html" data-id="grasas-tot"
+       style="--x: 78%; --y: 82%; --size: 180px; --color:#F4D35E; --anim: orbita-2; --dur: 65s; --delay: -20s;">
+      <div class="orbita"><div class="sello"><div class="sello-interior">
+        <span class="sello-exceso">Exceso en</span>
+        <span class="sello-nutriente">Grasas<br>Totales</span>
+      </div></div></div>
+    </a>
+
+    <!-- 6. OCTÁGONO META — Real -->
+    <a class="cara cara-central" href="galeria-real.html" data-id="real"
+       style="--x: 50%; --y: 50%; --size: 180px; --color:#C75D7B; --anim: orbita-3; --dur: 70s; --delay: -25s;">
+      <div class="orbita"><div class="sello"><div class="sello-interior">
+        <span class="sello-exceso">Exceso de</span>
+        <span class="sello-nutriente">?</span>
+      </div></div></div>
+    </a>
+
+    <!-- 7. OCTÁGONO — Sodio -->
+    <a class="cara" href="galeria-sodio.html" data-id="sodio"
+       style="--x: 22%; --y: 82%; --size: 180px; --color:#F2ECE1; --anim: orbita-1; --dur: 55s; --delay: -30s;">
+      <div class="orbita"><div class="sello"><div class="sello-interior">
+        <span class="sello-exceso">Exceso en</span>
+        <span class="sello-nutriente">Sodio</span>
+      </div></div></div>
+    </a>
+
+    <!-- 8. OCTÁGONO — Calorías -->
+    <a class="cara" href="galeria-calorias.html" data-id="calorias"
+       style="--x: 14%; --y: 50%; --size: 180px; --color:#7AE582; --anim: orbita-4; --dur: 90s; --delay: -55s;">
+      <div class="orbita"><div class="sello"><div class="sello-interior">
+        <span class="sello-exceso">Exceso en</span>
+        <span class="sello-nutriente">Calorías</span>
+      </div></div></div>
+    </a>
+
+  </main>
+
+  <!-- === MODAL DE ADVERTENCIA === -->
+  <div class="modal-overlay" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-titulo">
+    <div class="modal-glow"> <!-- NUEVO CONTENEDOR PARA EL HALO -->
+      <div class="modal-sello">
+        <div class="modal-sello-interior">
+          <p class="modal-etiqueta">ADVERTENCIA</p>
+          <p class="modal-titulo" id="modal-titulo">Estás por vivir una experiencia de educación alimentaria nutricional. Un recorrido por 8 advertencias que la ley no dice.</p>
+          <p class="modal-texto">ANIMATE Y EXPLORA. .</p>
+          <button class="modal-btn" id="modal-entrar">Entrar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const caras = document.querySelectorAll('.cara');
+  const contador = document.getElementById('contador');
+  const visitadas = JSON.parse(localStorage.getItem('travesia') || '[]');
+  const map = {
+    'azucares': 'Historia',
+    'sodio': 'Origen',
+    'grasas-sat': 'Manos',
+    'grasas-tot': 'Tiempo',
+    'calorias': 'Huerta',
+    'edulcorantes': 'Comida de Casa',
+    'cafeina': 'Descanso',
+    'real': 'Real'
+  };
+
+  caras.forEach(cara => {
+    const id = cara.dataset.id;
+    if (visitadas.includes(id)) {
+      cara.classList.add('visitada');
+      const excesoEl = cara.querySelector('.sello-exceso');
+      const nutrienteEl = cara.querySelector('.sello-nutriente');
+      const rectTextoEl = cara.querySelector('.sello-rect-texto');
+      if (excesoEl) excesoEl.textContent = 'Exceso de';
+      if (nutrienteEl) nutrienteEl.textContent = map[id];
+      if (rectTextoEl) rectTextoEl.innerHTML = 'Contiene<small>' + map[id] + '</small>';
+    }
+  });
+
+  if (visitadas.length > 0) {
+    contador.textContent = visitadas.length + ' de 8 recuperadas';
+    contador.classList.add('visible');
+  }
+
+  /* === MODAL === */
+  const modal = document.getElementById('modal');
+  const modalEntrar = document.getElementById('modal-entrar');
+  let hrefPendiente = null;
+
+  caras.forEach(cara => {
+    cara.addEventListener('click', (e) => {
+      if (localStorage.getItem('ean-intro') !== '1') {
+        e.preventDefault();
+        hrefPendiente = cara.href;
+        modal.classList.add('visible');
+        document.body.style.overflow = 'hidden';
+        setTimeout(() => modalEntrar.focus(), 100);
+      }
+    });
+  });
+
+  function cerrarModal(navegar) {
+    localStorage.setItem('ean-intro', '1');
+    modal.classList.remove('visible');
+    document.body.style.overflow = '';
+    if (navegar && hrefPendiente) {
+      window.location.href = hrefPendiente;
+    }
+    hrefPendiente = null;
+  }
+
+  modalEntrar.addEventListener('click', () => cerrarModal(true));
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) cerrarModal(false);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal.classList.contains('visible')) {
+      cerrarModal(false);
+    }
+  });
+
+  /* === RESET OCULTO === */
+  document.addEventListener('keydown', (e) => {
+    if (e.shiftKey && (e.key === 'R' || e.key === 'r')) {
+      localStorage.removeItem('travesia');
+      localStorage.removeItem('ean-intro');
+      location.reload();
+    }
+  });
+
+  /* === PULSOS === */
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const isMobile = window.matchMedia('(max-width: 700px)').matches;
+
+  if (!reduced && !isMobile) {
+    function pulseElement(el) {
+      el.classList.add('pulse');
+      const cleanup = () => {
+        if (!el.matches(':hover')) {
+          el.classList.remove('pulse');
+        } else {
+          el.addEventListener('mouseleave', () => el.classList.remove('pulse'), { once: true });
+        }
+      };
+      setTimeout(cleanup, 4200);
+    }
+    function schedulePulse() {
+      const candidates = [...document.querySelectorAll('.cara:not(.visitada):not(.pulse):not(:hover):not(:focus)')];
+      if (candidates.length === 0) { setTimeout(schedulePulse, 1200); return; }
+      const target = candidates[Math.floor(Math.random() * candidates.length)];
+      pulseElement(target);
+      setTimeout(schedulePulse, 700 + Math.random() * 1300);
+    }
+    setTimeout(schedulePulse, 700);
+  }
+</script>
+</body>
+</html>
