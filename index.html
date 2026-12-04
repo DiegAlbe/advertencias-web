@@ -7,6 +7,10 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="manifest" href="/site.webmanifest">
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo+Narrow:wght@700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 
 <style>
@@ -19,15 +23,16 @@
   * { margin: 0; padding: 0; box-sizing: border-box; }
 
   body {
-    background: radial-gradient(circle at 50% 50%, #17110c 0%, #0d0a08 55%, #080605 100%);
+    background: var(--negro-fondo);
     color: var(--blanco);
     font-family: 'Helvetica Neue', Arial, sans-serif;
     min-height: 100vh;
     min-height: 100dvh;
-    overflow: hidden;
+    overflow-x: hidden;
     position: relative;
   }
 
+  /* Grilla de puntos: queda fija al viewport */
   body::before {
     content: '';
     position: fixed;
@@ -61,11 +66,16 @@
   }
   .contador.visible { opacity: 0.55; }
 
+  /* === SECCIÓN CONSTELACIÓN === */
   .campo {
-    position: fixed;
-    inset: 0;
+    position: relative;
+    width: 100%;
+    min-height: 100vh;
+    min-height: 100dvh;
     pointer-events: none;
     z-index: 1;
+    background: radial-gradient(circle at 50% 50%, #17110c 0%, #0d0a08 55%, #080605 100%);
+    overflow: hidden;
   }
 
   .cara {
@@ -84,7 +94,6 @@
     opacity: 1;
     pointer-events: auto;
   }
-
   .cara.cara-central {
     opacity: 0.12;
     pointer-events: auto;
@@ -95,7 +104,6 @@
   .cara.cara-central.visitada {
     opacity: 1;
   }
-
   .cara.rectangulo {
     width: var(--size);
     height: var(--height, 100px);
@@ -118,6 +126,7 @@
     animation-play-state: paused;
   }
 
+  /* === OCTÁGONOS === */
   .sello {
     position: relative;
     width: 100%;
@@ -143,6 +152,7 @@
     container-type: size;
   }
 
+  /* === RECTÁNGULOS === */
   .sello-rect {
     position: relative;
     width: 100%;
@@ -164,6 +174,7 @@
     transition: background 0.5s ease, color 0.5s ease;
   }
 
+  /* === TIPOGRAFÍA === */
   .sello-exceso, .sello-nutriente, .sello-rect-texto {
     font-family: 'Archivo Narrow', 'Helvetica Neue', Arial, sans-serif;
     font-weight: 700;
@@ -218,7 +229,6 @@
     outline-offset: 8px;
   }
 
-  /* === FIX: El "?" central más grande cuando está completo === */
   .cara.cara-central.completo .sello-nutriente {
     font-size: 13cqmin;
     letter-spacing: -0.02em;
@@ -249,7 +259,43 @@
     90%      { transform: translate(-1vw, -2.5vh); }
   }
 
-  /* === MODAL === */
+  /* === FOOTER === */
+  .footer {
+    position: relative;
+    z-index: 11;
+    background: #080605;
+    border-top: 1px solid rgba(255,255,255,0.08);
+    padding: 5rem 2rem 4rem;
+    text-align: center;
+  }
+
+  .footer-texto {
+    font-family: 'Instrument Serif', serif;
+    font-style: italic;
+    font-size: clamp(1rem, 1.6vw, 1.25rem);
+    line-height: 1.65;
+    color: rgba(255,255,255,0.72);
+    max-width: 760px;
+    margin: 0 auto 3rem;
+    letter-spacing: -0.005em;
+  }
+
+  .footer-copyright {
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: clamp(0.65rem, 1.1vw, 0.75rem);
+    font-weight: 400;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.35);
+    line-height: 1.8;
+  }
+
+  .footer-copyright strong {
+    color: rgba(255,255,255,0.55);
+    font-weight: 400;
+  }
+
+  /* === MODALES === */
   .modal-overlay {
     position: fixed;
     inset: 0;
@@ -355,7 +401,6 @@
     to   { opacity: 1; transform: scale(1); }
   }
 
-  /* === MODAL FINAL: distinto color, mismo estilo === */
   #modal-final .modal-glow {
     filter:
       drop-shadow(0 0 10px #C75D7B)
@@ -363,12 +408,8 @@
       drop-shadow(0 0 60px #C75D7B)
       drop-shadow(0 20px 35px rgba(0,0,0,0.9));
   }
-  #modal-final .modal-sello-interior {
-    background: #1a0e12; /* negro con tinte vino */
-  }
-  #modal-final .modal-titulo {
-    color: #C75D7B;
-  }
+  #modal-final .modal-sello-interior { background: #1a0e12; }
+  #modal-final .modal-titulo { color: #C75D7B; }
 
   /* === RESPONSIVE === */
   @media (max-width: 1200px) and (min-width: 701px) {
@@ -387,17 +428,16 @@
   }
 
   @media (max-width: 700px) {
-    body { overflow-y: auto; padding-bottom: 2rem; }
     .titulo { top: 1.2rem; left: 1.2rem; font-size: 0.6rem; }
     .contador { top: 1.2rem; right: 1.2rem; font-size: 0.6rem; }
     .campo {
-      position: relative;
-      inset: auto;
       padding: 4.5rem 1rem 2rem;
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 1rem;
       pointer-events: auto;
+      min-height: auto;
+      overflow: visible;
     }
     .cara, .cara.rectangulo, .cara.cara-central {
       position: relative;
@@ -415,6 +455,10 @@
     .cara.cara-central { opacity: 1; }
     .orbita { animation: none !important; }
 
+    .footer { padding: 3rem 1.2rem 2.5rem; }
+    .footer-texto { font-size: 0.95rem; line-height: 1.6; margin-bottom: 2rem; }
+    .footer-copyright { font-size: 0.6rem; letter-spacing: 0.2em; }
+
     .modal-glow { width: 88vw; }
     .modal-sello-interior { padding: 12% 10%; gap: 0.6rem; }
     .modal-titulo { font-size: clamp(1rem, 4.2vw, 1.35rem); line-height: 1.25; }
@@ -430,21 +474,22 @@
     }
     .cara, .cara.rectangulo { aspect-ratio: 1; max-width: 240px; margin: 0 auto; }
     .cara.rectangulo { aspect-ratio: 2.2 / 1; }
+    .footer { padding: 2.5rem 1rem 2rem; }
+    .footer-texto { font-size: 0.9rem; }
     .modal-glow { width: 92vw; }
     .modal-titulo { font-size: 1rem; }
     .modal-texto  { font-size: 0.72rem; }
   }
 
   @media (max-height: 500px) and (orientation: landscape) {
-    body { overflow-y: auto; }
     .campo {
-      position: relative;
-      inset: auto;
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       padding: 3.5rem 1.5rem 2rem;
       gap: 0.8rem;
       pointer-events: auto;
+      min-height: auto;
+      overflow: visible;
     }
     .cara, .cara.rectangulo, .cara.cara-central {
       position: relative;
@@ -460,6 +505,7 @@
     .cara.rectangulo { aspect-ratio: 2.4 / 1; grid-column: span 2; }
     .orbita { animation: none !important; }
     .modal-glow { width: min(440px, 85vh); }
+    .footer { padding: 2.5rem 1.5rem; }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -473,7 +519,7 @@
 </head>
 <body>
 
-  <p class="titulo">Exceso de</p>
+  <p class="titulo"></p>
   <p class="contador" id="contador"></p>
 
   <main class="campo" id="campo">
@@ -542,6 +588,20 @@
 
   </main>
 
+  <!-- === FOOTER CON SÍNTESIS + COPYRIGHT === -->
+  <footer class="footer" role="contentinfo">
+    <p class="footer-texto">
+      Los sellos advierten sobre lo que sobra: azúcares, sodio, grasas, calorías.
+      No advierten sobre lo que falta: las manos que no lo hicieron, el tiempo que no se le dio, el origen que se perdió, la historia que se olvidó.
+      Un alimento puede estar "libre de azúcar" y haber perdido todo lo demás. Puede durar años en la alacena y no pertenecer a ningún lugar.
+      Volver a la comida real es mejorar la alimentación: recuperar lo que los sellos no miden. Las manos, el tiempo, el origen, la mesa.
+      Mejorar no es elegir el producto con menos sellos. Es elegir el alimento que tiene historia.
+    </p>
+    <p class="footer-copyright">
+      © 2026 — <strong>Lic. en Nutrición · MP CONUER 455 · Diego Albeira</strong>
+    </p>
+  </footer>
+
   <!-- === MODAL EAN (inicial) === -->
   <div class="modal-overlay" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-titulo">
     <div class="modal-glow">
@@ -585,7 +645,6 @@
     'real': 'Real'
   };
 
-  /* === Pintar las caras visitadas === */
   caras.forEach(cara => {
     const id = cara.dataset.id;
     if (visitadas.includes(id)) {
@@ -597,7 +656,6 @@
       if (nutrienteEl) nutrienteEl.textContent = map[id];
       if (rectTextoEl) rectTextoEl.innerHTML = 'Contiene<small>' + map[id] + '</small>';
 
-      /* El "?" central se transforma cuando está recuperado */
       if (id === 'real') {
         const central = document.querySelector('.cara-central');
         if (central) {
@@ -653,7 +711,7 @@
     }
   });
 
-  /* === MODAL FINAL: aparece al completar los 8 === */
+  /* === MODAL FINAL === */
   const modalFinal = document.getElementById('modal-final');
   const modalFinalCerrar = document.getElementById('modal-final-cerrar');
 
@@ -664,7 +722,6 @@
   }
 
   if (visitadas.length === 8 && localStorage.getItem('travesia-completa') !== '1') {
-    /* El modal EAN ya no debería aparecer, pero por las dudas lo cerramos */
     if (modal.classList.contains('visible')) {
       modal.classList.remove('visible');
     }
@@ -674,27 +731,20 @@
     }, 400);
   }
 
-  function cerrarModalFinal() {
-    modalFinal.classList.remove('visible');
-    document.body.style.overflow = '';
-  }
-
   modalFinalCerrar.addEventListener('click', () => {
-    /* Reset completo: travesía + intro + flag de completado */
     localStorage.removeItem('travesia');
     localStorage.removeItem('ean-intro');
     localStorage.removeItem('travesia-completa');
     location.reload();
   });
 
-  /* Escape en el modal final también resetea (coherente con "volver a empezar") */
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && modalFinal.classList.contains('visible')) {
       modalFinalCerrar.click();
     }
   });
 
-  /* === RESET OCULTO: Shift + R === */
+  /* === RESET OCULTO === */
   document.addEventListener('keydown', (e) => {
     if (e.shiftKey && (e.key === 'R' || e.key === 'r')) {
       localStorage.removeItem('travesia');
