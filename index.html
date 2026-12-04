@@ -22,7 +22,6 @@
     background: radial-gradient(circle at 50% 50%, #17110c 0%, #0d0a08 55%, #080605 100%);
     color: var(--blanco);
     font-family: 'Helvetica Neue', Arial, sans-serif;
-    /* FIX: dvh evita el bug de la barra de direcciones en mobile */
     min-height: 100vh;
     min-height: 100dvh;
     overflow: hidden;
@@ -119,7 +118,6 @@
     animation-play-state: paused;
   }
 
-  /* === OCTÁGONOS === */
   .sello {
     position: relative;
     width: 100%;
@@ -145,7 +143,6 @@
     container-type: size;
   }
 
-  /* === RECTÁNGULOS === */
   .sello-rect {
     position: relative;
     width: 100%;
@@ -167,7 +164,6 @@
     transition: background 0.5s ease, color 0.5s ease;
   }
 
-  /* === TIPOGRAFÍA === */
   .sello-exceso, .sello-nutriente, .sello-rect-texto {
     font-family: 'Archivo Narrow', 'Helvetica Neue', Arial, sans-serif;
     font-weight: 700;
@@ -188,7 +184,6 @@
     line-height: 1;
   }
 
-  /* === ESTADO VISITADO === */
   .cara.visitada .sello-interior,
   .cara.visitada .sello-rect-interior {
     background: var(--color);
@@ -200,7 +195,6 @@
     color: var(--negro-oficial);
   }
 
-  /* === GLOW === */
   .cara.pulse .orbita,
   .cara:hover .orbita,
   .cara:focus .orbita {
@@ -224,7 +218,12 @@
     outline-offset: 8px;
   }
 
-  /* === ÓRBITAS === */
+  /* === FIX: El "?" central más grande cuando está completo === */
+  .cara.cara-central.completo .sello-nutriente {
+    font-size: 13cqmin;
+    letter-spacing: -0.02em;
+  }
+
   @keyframes orbita-1 {
     0%, 100% { transform: translate(0, 0); }
     25%      { transform: translate(2.5vw, -2vh); }
@@ -356,18 +355,27 @@
     to   { opacity: 1; transform: scale(1); }
   }
 
-  /* =====================================================
-     BREAKPOINT 1: TABLET HORIZONTAL / DESKTOP CHICO
-     701px - 1200px
-     Sellos más chicos para que no se superpongan
-     ===================================================== */
+  /* === MODAL FINAL: distinto color, mismo estilo === */
+  #modal-final .modal-glow {
+    filter:
+      drop-shadow(0 0 10px #C75D7B)
+      drop-shadow(0 0 30px #C75D7B)
+      drop-shadow(0 0 60px #C75D7B)
+      drop-shadow(0 20px 35px rgba(0,0,0,0.9));
+  }
+  #modal-final .modal-sello-interior {
+    background: #1a0e12; /* negro con tinte vino */
+  }
+  #modal-final .modal-titulo {
+    color: #C75D7B;
+  }
+
+  /* === RESPONSIVE === */
   @media (max-width: 1200px) and (min-width: 701px) {
     .cara { --size: 150px !important; }
     .cara.rectangulo { --size: 220px !important; --height: 82px !important; }
     .sello-exceso    { font-size: 9cqmin; }
     .sello-nutriente { font-size: 14cqmin; }
-
-    /* Reajustar posiciones para que no se toquen */
     .cara[data-id="azucares"]  { --x: 20%; --y: 18% !important; }
     .cara[data-id="edulcorantes"] { --x: 50%; --y: 9% !important; }
     .cara[data-id="grasas-sat"]   { --x: 80%; --y: 18% !important; }
@@ -378,25 +386,10 @@
     .cara[data-id="calorias"]     { --x: 14%; --y: 50% !important; }
   }
 
-  /* =====================================================
-     BREAKPOINT 2: MOBILE / TABLET VERTICAL
-     Hasta 700px. Grid de 2 columnas.
-     ===================================================== */
   @media (max-width: 700px) {
-    body {
-      overflow-y: auto;
-      padding-bottom: 2rem;
-    }
-
-    .titulo {
-      top: 1.2rem; left: 1.2rem;
-      font-size: 0.6rem;
-    }
-    .contador {
-      top: 1.2rem; right: 1.2rem;
-      font-size: 0.6rem;
-    }
-
+    body { overflow-y: auto; padding-bottom: 2rem; }
+    .titulo { top: 1.2rem; left: 1.2rem; font-size: 0.6rem; }
+    .contador { top: 1.2rem; right: 1.2rem; font-size: 0.6rem; }
     .campo {
       position: relative;
       inset: auto;
@@ -406,7 +399,6 @@
       gap: 1rem;
       pointer-events: auto;
     }
-
     .cara, .cara.rectangulo, .cara.cara-central {
       position: relative;
       left: auto !important;
@@ -423,52 +415,26 @@
     .cara.cara-central { opacity: 1; }
     .orbita { animation: none !important; }
 
-    /* Modal más grande y legible en mobile */
     .modal-glow { width: 88vw; }
-    .modal-sello-interior {
-      padding: 12% 10%;
-      gap: 0.6rem;
-    }
-    .modal-titulo {
-      font-size: clamp(1rem, 4.2vw, 1.35rem);
-      line-height: 1.25;
-    }
-    .modal-texto {
-      font-size: clamp(0.7rem, 3vw, 0.85rem);
-      line-height: 1.45;
-    }
-    .modal-btn {
-      padding: 0.65rem 1.8rem;
-      font-size: 0.62rem;
-    }
+    .modal-sello-interior { padding: 12% 10%; gap: 0.6rem; }
+    .modal-titulo { font-size: clamp(1rem, 4.2vw, 1.35rem); line-height: 1.25; }
+    .modal-texto { font-size: clamp(0.7rem, 3vw, 0.85rem); line-height: 1.45; }
+    .modal-btn { padding: 0.65rem 1.8rem; font-size: 0.62rem; }
   }
 
-  /* =====================================================
-     BREAKPOINT 3: MOBILE CHICO
-     Hasta 380px. Grid 1 columna para que no se aplaste.
-     ===================================================== */
   @media (max-width: 380px) {
     .campo {
       grid-template-columns: 1fr;
       padding: 4rem 1.2rem 2rem;
       gap: 1.2rem;
     }
-    .cara, .cara.rectangulo {
-      aspect-ratio: 1;
-      max-width: 240px;
-      margin: 0 auto;
-    }
+    .cara, .cara.rectangulo { aspect-ratio: 1; max-width: 240px; margin: 0 auto; }
     .cara.rectangulo { aspect-ratio: 2.2 / 1; }
-
     .modal-glow { width: 92vw; }
     .modal-titulo { font-size: 1rem; }
     .modal-texto  { font-size: 0.72rem; }
   }
 
-  /* =====================================================
-     BREAKPOINT 4: LANDSCAPE EN MOBILE
-     Pantallas bajas (menos de 500px de alto).
-     ===================================================== */
   @media (max-height: 500px) and (orientation: landscape) {
     body { overflow-y: auto; }
     .campo {
@@ -493,7 +459,6 @@
     }
     .cara.rectangulo { aspect-ratio: 2.4 / 1; grid-column: span 2; }
     .orbita { animation: none !important; }
-
     .modal-glow { width: min(440px, 85vh); }
   }
 
@@ -577,6 +542,7 @@
 
   </main>
 
+  <!-- === MODAL EAN (inicial) === -->
   <div class="modal-overlay" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-titulo">
     <div class="modal-glow">
       <div class="modal-sello">
@@ -585,6 +551,20 @@
           <p class="modal-titulo" id="modal-titulo">Estás por vivir una experiencia de educación alimentaria nutricional. Un recorrido por 8 advertencias que la ley no dice.</p>
           <p class="modal-texto">ANIMATE Y EXPLORA.</p>
           <button class="modal-btn" id="modal-entrar">Entrar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- === MODAL FINAL (al completar los 8) === -->
+  <div class="modal-overlay" id="modal-final" role="dialog" aria-modal="true" aria-labelledby="modal-final-titulo">
+    <div class="modal-glow">
+      <div class="modal-sello">
+        <div class="modal-sello-interior">
+          <p class="modal-etiqueta">TRAVESÍA COMPLETA</p>
+          <p class="modal-titulo" id="modal-final-titulo">Ahora sí: exceso de comida real.</p>
+          <p class="modal-texto">Recuperaste las 8 advertencias. La ley no las dice. Pero tu cuerpo las reconoce.</p>
+          <button class="modal-btn" id="modal-final-cerrar">Volver a empezar</button>
         </div>
       </div>
     </div>
@@ -605,6 +585,7 @@
     'real': 'Real'
   };
 
+  /* === Pintar las caras visitadas === */
   caras.forEach(cara => {
     const id = cara.dataset.id;
     if (visitadas.includes(id)) {
@@ -615,6 +596,18 @@
       if (excesoEl) excesoEl.textContent = 'Exceso de';
       if (nutrienteEl) nutrienteEl.textContent = map[id];
       if (rectTextoEl) rectTextoEl.innerHTML = 'Contiene<small>' + map[id] + '</small>';
+
+      /* El "?" central se transforma cuando está recuperado */
+      if (id === 'real') {
+        const central = document.querySelector('.cara-central');
+        if (central) {
+          central.classList.add('completo');
+          const excesoCentral = central.querySelector('.sello-exceso');
+          const nutrienteCentral = central.querySelector('.sello-nutriente');
+          if (excesoCentral) excesoCentral.textContent = 'Exceso de';
+          if (nutrienteCentral) nutrienteCentral.textContent = 'Real';
+        }
+      }
     }
   });
 
@@ -623,6 +616,7 @@
     contador.classList.add('visible');
   }
 
+  /* === MODAL EAN INICIAL === */
   const modal = document.getElementById('modal');
   const modalEntrar = document.getElementById('modal-entrar');
   let hrefPendiente = null;
@@ -639,7 +633,7 @@
     });
   });
 
-  function cerrarModal(navegar) {
+  function cerrarModalEAN(navegar) {
     localStorage.setItem('ean-intro', '1');
     modal.classList.remove('visible');
     document.body.style.overflow = '';
@@ -649,24 +643,68 @@
     hrefPendiente = null;
   }
 
-  modalEntrar.addEventListener('click', () => cerrarModal(true));
+  modalEntrar.addEventListener('click', () => cerrarModalEAN(true));
   modal.addEventListener('click', (e) => {
-    if (e.target === modal) cerrarModal(false);
+    if (e.target === modal) cerrarModalEAN(false);
   });
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && modal.classList.contains('visible')) {
-      cerrarModal(false);
+      cerrarModalEAN(false);
     }
   });
 
+  /* === MODAL FINAL: aparece al completar los 8 === */
+  const modalFinal = document.getElementById('modal-final');
+  const modalFinalCerrar = document.getElementById('modal-final-cerrar');
+
+  function mostrarModalFinal() {
+    modalFinal.classList.add('visible');
+    document.body.style.overflow = 'hidden';
+    setTimeout(() => modalFinalCerrar.focus(), 100);
+  }
+
+  if (visitadas.length === 8 && localStorage.getItem('travesia-completa') !== '1') {
+    /* El modal EAN ya no debería aparecer, pero por las dudas lo cerramos */
+    if (modal.classList.contains('visible')) {
+      modal.classList.remove('visible');
+    }
+    setTimeout(() => {
+      mostrarModalFinal();
+      localStorage.setItem('travesia-completa', '1');
+    }, 400);
+  }
+
+  function cerrarModalFinal() {
+    modalFinal.classList.remove('visible');
+    document.body.style.overflow = '';
+  }
+
+  modalFinalCerrar.addEventListener('click', () => {
+    /* Reset completo: travesía + intro + flag de completado */
+    localStorage.removeItem('travesia');
+    localStorage.removeItem('ean-intro');
+    localStorage.removeItem('travesia-completa');
+    location.reload();
+  });
+
+  /* Escape en el modal final también resetea (coherente con "volver a empezar") */
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modalFinal.classList.contains('visible')) {
+      modalFinalCerrar.click();
+    }
+  });
+
+  /* === RESET OCULTO: Shift + R === */
   document.addEventListener('keydown', (e) => {
     if (e.shiftKey && (e.key === 'R' || e.key === 'r')) {
       localStorage.removeItem('travesia');
       localStorage.removeItem('ean-intro');
+      localStorage.removeItem('travesia-completa');
       location.reload();
     }
   });
 
+  /* === PULSOS === */
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const isMobile = window.matchMedia('(max-width: 700px)').matches;
 
