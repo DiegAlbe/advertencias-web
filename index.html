@@ -430,30 +430,36 @@
   @media (max-width: 700px) {
     .titulo { top: 1.2rem; left: 1.2rem; font-size: 0.6rem; }
     .contador { top: 1.2rem; right: 1.2rem; font-size: 0.6rem; }
+
     .campo {
-      padding: 4.5rem 1rem 2rem;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 1rem;
-      pointer-events: auto;
-      min-height: auto;
-      overflow: visible;
+      padding: 0;
+      min-height: 100dvh;
+      overflow: hidden;
+      pointer-events: none;
     }
-    .cara, .cara.rectangulo, .cara.cara-central {
-      position: relative;
-      left: auto !important;
-      top: auto !important;
-      transform: none !important;
-      width: 100% !important;
-      height: auto !important;
-      aspect-ratio: 1;
-      opacity: 0.75;
-      pointer-events: auto;
-    }
-    .cara.rectangulo { aspect-ratio: 2.4 / 1; }
-    .cara.visitada,
-    .cara.cara-central { opacity: 1; }
-    .orbita { animation: none !important; }
+
+    /* Todos visibles y clickeables, pero con opacidad contenida */
+    .cara, .cara.rectangulo { opacity: 0.85; pointer-events: auto; }
+    .cara.cara-central      { opacity: 1;   pointer-events: auto; }
+    .cara.visitada          { opacity: 1; }
+
+    /* Tamaños en miniatura */
+    .cara                    { --size: 88px !important; }
+    .cara.rectangulo         { --size: 125px !important; --height: 62px !important; }
+    .cara.cara-central       { --size: 88px !important; }
+
+    /* Reposicionamiento: misma constelación 3×3, más compacta */
+    .cara[data-id="azucares"]     { --x: 18% !important; --y: 22% !important; }
+    .cara[data-id="edulcorantes"] { --x: 50% !important; --y: 12% !important; }
+    .cara[data-id="grasas-sat"]   { --x: 82% !important; --y: 22% !important; }
+    .cara[data-id="calorias"]     { --x: 16% !important; --y: 50% !important; }
+    .cara[data-id="real"]         { --x: 50% !important; --y: 50% !important; }
+    .cara[data-id="cafeina"]      { --x: 78% !important; --y: 50% !important; }
+    .cara[data-id="sodio"]        { --x: 18% !important; --y: 80% !important; }
+    .cara[data-id="grasas-tot"]   { --x: 82% !important; --y: 80% !important; }
+
+    /* Rectángulos: fuente compensada para que siga legible al achicar */
+    .sello-rect-texto { font-size: 16cqmin; }
 
     .footer { padding: 3rem 1.2rem 2.5rem; }
     .footer-texto { font-size: 0.95rem; line-height: 1.6; margin-bottom: 2rem; }
@@ -467,13 +473,21 @@
   }
 
   @media (max-width: 380px) {
-    .campo {
-      grid-template-columns: 1fr;
-      padding: 4rem 1.2rem 2rem;
-      gap: 1.2rem;
-    }
-    .cara, .cara.rectangulo { aspect-ratio: 1; max-width: 240px; margin: 0 auto; }
-    .cara.rectangulo { aspect-ratio: 2.2 / 1; }
+    .cara              { --size: 78px !important; }
+    .cara.rectangulo   { --size: 112px !important; --height: 56px !important; }
+    .cara.cara-central { --size: 78px !important; }
+
+    .cara[data-id="azucares"]     { --x: 18% !important; --y: 22% !important; }
+    .cara[data-id="edulcorantes"] { --x: 50% !important; --y: 12% !important; }
+    .cara[data-id="grasas-sat"]   { --x: 82% !important; --y: 22% !important; }
+    .cara[data-id="calorias"]     { --x: 16% !important; --y: 50% !important; }
+    .cara[data-id="real"]         { --x: 50% !important; --y: 50% !important; }
+    .cara[data-id="cafeina"]      { --x: 78% !important; --y: 50% !important; }
+    .cara[data-id="sodio"]        { --x: 18% !important; --y: 80% !important; }
+    .cara[data-id="grasas-tot"]   { --x: 82% !important; --y: 80% !important; }
+
+    .sello-rect-texto { font-size: 17cqmin; }
+
     .footer { padding: 2.5rem 1rem 2rem; }
     .footer-texto { font-size: 0.9rem; }
     .modal-glow { width: 92vw; }
